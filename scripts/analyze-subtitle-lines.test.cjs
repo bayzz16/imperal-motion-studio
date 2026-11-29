@@ -26,7 +26,7 @@ test('reports more than two explicit subtitle lines', () => {
 
 test('counts visible grapheme clusters and ignores formatting tags', () => {
   const report = analyzeLineLayout(vtt('<i>e\u0301👨‍👩‍👧‍👦</i> &amp; test'));
-  assert.equal(report.cues[0].lineLengths[0], 8);
+  assert.equal(report.cues[0].lineLengths[0], 9);
 });
 
 test('supports explicit limits and rejects invalid limits or malformed VTT', () => {
