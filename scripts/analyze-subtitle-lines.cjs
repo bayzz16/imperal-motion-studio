@@ -20,6 +20,8 @@ function extractLineCues(input) {
     const timingIndex = lines.findIndex((line) => line.includes('-->'));
     if (timingIndex < 0) continue;
     const payload = lines.slice(timingIndex + 1);
+    // The newline ending a cue block is not an authored empty subtitle line.
+    while (payload.length && payload[payload.length - 1].trim() === '') payload.pop();
     const lineLengths = payload.map((line) => countGraphemes(visibleCueText(line).trim()));
     cues.push({cue: cues.length + 1, lineLengths});
   }
