@@ -16,6 +16,7 @@
     "check": "npm run typecheck && npm test && npm run compositions",
     "captions:validate": "node scripts/validate-webvtt.cjs",
     "captions:cps": "node scripts/analyze-subtitle-cps.cjs",
+    "captions:lines": "node scripts/analyze-subtitle-lines.cjs",
     "audio:loudness": "node scripts/analyze-loudness.cjs"
   },
   "dependencies": {
