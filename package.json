@@ -17,7 +17,8 @@
     "captions:validate": "node scripts/validate-webvtt.cjs",
     "captions:cps": "node scripts/analyze-subtitle-cps.cjs",
     "captions:lines": "node scripts/analyze-subtitle-lines.cjs",
-    "audio:loudness": "node scripts/analyze-loudness.cjs"
+    "audio:loudness": "node scripts/analyze-loudness.cjs",
+    "graphics:safe-area": "node scripts/check-graphic-safe-area.cjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.543",
