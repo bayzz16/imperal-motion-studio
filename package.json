@@ -18,7 +18,8 @@
     "captions:cps": "node scripts/analyze-subtitle-cps.cjs",
     "captions:lines": "node scripts/analyze-subtitle-lines.cjs",
     "audio:loudness": "node scripts/analyze-loudness.cjs",
-    "graphics:safe-area": "node scripts/check-graphic-safe-area.cjs"
+    "graphics:safe-area": "node scripts/check-graphic-safe-area.cjs",
+    "graphics:contrast": "node scripts/check-contrast.cjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.543",
