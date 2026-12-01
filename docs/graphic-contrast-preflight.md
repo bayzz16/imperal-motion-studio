@@ -27,7 +27,7 @@ Kinds and minimum ratios:
 - \`large\`: 3:1 (large text; approximate author-selected classification)
 - \`non-text\`: 3:1 (WCAG 2.2 SC 1.4.11 relevant graphical objects)
 
-Exit codes: 0 = all pairs pass; 1 = one or more pairs fail; 2 = invalid input.
+Exit codes: 0 = all pairs pass; 1 = one or more pairs fail; 2 = invalid input. An empty pair list is rejected so an empty report cannot produce a false pass.
 
 ## Research basis
 
