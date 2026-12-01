@@ -42,6 +42,10 @@ test('rejects malformed colors and unsupported kinds', () => {
   assert.equal(report.errors.length, 2);
 });
 
-test('rejects missing pair list', () => {
+test('rejects missing and empty pair lists', () => {
   assert.equal(analyzeContrast({}).valid, false);
+  const empty = analyzeContrast({pairs: []});
+  assert.equal(empty.valid, false);
+  assert.equal(empty.passed, false);
+  assert.equal(empty.errors[0].code, 'pairs.empty');
 });
