@@ -39,6 +39,9 @@ function analyzeContrast(document) {
   if (!document || !Array.isArray(document.pairs)) {
     return {valid: false, passed: false, errors: [{code: 'pairs.invalid', message: 'pairs must be an array of color pairs.'}], pairs: []};
   }
+  if (document.pairs.length === 0) {
+    return {valid: false, passed: false, errors: [{code: 'pairs.empty', message: 'At least one color pair is required for a meaningful preflight.'}], pairs: []};
+  }
   const results = document.pairs.map((pair, index) => {
     const id = typeof pair?.id === 'string' && pair.id.trim() ? pair.id : 'pair-' + (index + 1);
     const kind = pair?.kind ?? 'normal';
