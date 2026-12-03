@@ -39,15 +39,33 @@ test('rejects missing streams, invalid frame rates and excessive A/V drift', () 
   assert.throws(() => validateProbeData(drift), /duration drift/);
 });
 
-test('parses black, freeze and audio-volume diagnostics', () => {
+test('parses black, freeze, silence and audio-volume diagnostics', () => {
   const parsed = parseQualityDiagnostics(
     '[blackdetect] black_start:1.000 black_end:2.000 black_duration:1.000\n' +
     '[freezedetect] freeze_start:4.000\n[freezedetect] freeze_end:6.100\n' +
+    '[silencedetect] silence_start:7.000\n' +
+    '[silencedetect] silence_end:9.500 | silence_duration:2.500\n' +
     '[Parsed_volumedetect] mean_volume: -18.5 dB',
   );
   assert.equal(parsed.blackSegments.length, 1);
   assert.equal(parsed.blackSegments[0].duration, 1);
   assert.deepEqual(parsed.freezeStarts, [4]);
   assert.deepEqual(parsed.freezeEnds, [6.1]);
+  assert.deepEqual(parsed.silenceSegments, [{start: 7, end: 9.5, duration: 2.5}]);
   assert.equal(parsed.meanVolumeDb, '-18.5');
+});
+
+test('reports trailing silence with an unknown end instead of inventing a duration', () => {
+  const parsed = parseQualityDiagnostics('[silencedetect] silence_start:8.250');
+  assert.deepEqual(parsed.silenceSegments, [{start: 8.25, end: null, duration: null}]);
+});
+
+test('closes a previous open silence segment if a new start appears unexpectedly', () => {
+  const parsed = parseQualityDiagnostics(
+    '[silencedetect] silence_start:1.000\n[silencedetect] silence_start:3.000',
+  );
+  assert.deepEqual(parsed.silenceSegments, [
+    {start: 1, end: null, duration: null},
+    {start: 3, end: null, duration: null},
+  ]);
 });
