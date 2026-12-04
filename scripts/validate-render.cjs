@@ -54,11 +54,41 @@ const parseQualityDiagnostics = (log) => {
     .map((match) => ({start: Number(match[1]), end: Number(match[2]), duration: Number(match[3])}));
   const freezeStarts = [...log.matchAll(/freeze_start:([\d.]+)/g)].map((match) => Number(match[1]));
   const freezeEnds = [...log.matchAll(/freeze_end:([\d.]+)/g)].map((match) => Number(match[1]));
+  const silenceSegments = [];
+  let openSilenceStart = null;
+
+  for (const line of log.split(/\r?\n/)) {
+    const startMatch = line.match(/silence_start:\s*([\d.]+)/);
+    if (startMatch) {
+      if (openSilenceStart !== null) {
+        silenceSegments.push({start: openSilenceStart, end: null, duration: null});
+      }
+      openSilenceStart = Number(startMatch[1]);
+    }
+
+    const endMatch = line.match(/silence_end:\s*([\d.]+)/);
+    if (endMatch && openSilenceStart !== null) {
+      const end = Number(endMatch[1]);
+      const durationMatch = line.match(/silence_duration:\s*([\d.]+)/);
+      silenceSegments.push({
+        start: openSilenceStart,
+        end,
+        duration: durationMatch ? Number(durationMatch[1]) : Math.max(0, end - openSilenceStart),
+      });
+      openSilenceStart = null;
+    }
+  }
+
+  if (openSilenceStart !== null) {
+    silenceSegments.push({start: openSilenceStart, end: null, duration: null});
+  }
+
   const volumeMatch = log.match(/mean_volume:\s*(-?inf|[-\d.]+)\s*dB/i);
   return {
     blackSegments,
     freezeStarts,
     freezeEnds,
+    silenceSegments,
     meanVolumeDb: volumeMatch ? volumeMatch[1] : null,
   };
 };
@@ -88,7 +118,7 @@ const main = () => {
     [
       '-hide_banner', '-i', file,
       '-vf', 'blackdetect=d=0.75:pix_th=0.01,freezedetect=n=-50dB:d=2',
-      '-af', 'volumedetect',
+      '-af', 'silencedetect=n=-60dB:d=2,volumedetect',
       '-f', 'null', '-',
     ],
     {encoding: 'utf8', maxBuffer: 8 * 1024 * 1024},
@@ -110,9 +140,10 @@ const main = () => {
   console.log('Full-stream decode scan completed');
   console.log('Detected long black segments: ' + quality.blackSegments.length);
   console.log('Detected freeze starts: ' + quality.freezeStarts.length);
+  console.log('Detected long silence segments: ' + quality.silenceSegments.length);
   console.log('Mean audio volume: ' + (quality.meanVolumeDb ?? 'not reported'));
-  if (quality.blackSegments.length || quality.freezeStarts.length) {
-    console.warn('Quality scan found possible black/frozen sections. Review them; detections can be intentional scene holds or fades.');
+  if (quality.blackSegments.length || quality.freezeStarts.length || quality.silenceSegments.length) {
+    console.warn('Quality scan found possible black, frozen, or silent sections. Review them; these may be intentional editorial choices.');
   }
   if (quality.meanVolumeDb === '-inf') {
     console.warn('Audio stream is present but its measured mean volume is silent.');
