@@ -87,6 +87,16 @@ node scripts/create-contact-sheet.cjs out/your-video.mp4 out/review.jpg --sample
 
 The script requires FFmpeg and FFprobe on PATH. It samples the clip at evenly spaced frame times, preserves the source aspect ratio in each thumbnail, and writes `out/review.jpg.json` with source metadata, grid geometry, and timestamps for every tile. Existing output files are protected by default; pass `--force` only when replacement is intended. A contact sheet is a review aid, not automatic creative approval.
 
+## Review scene changes
+
+After rendering, create an advisory report of candidate scene changes:
+
+```bash
+npm run analyze:scenes -- out/your-video.mp4
+```
+
+The report is written beside the video as `your-video.scene-changes.json`. Use `--threshold 12` to set the FFmpeg detector threshold, `--output path.json` to choose a report path, and `--force` only when replacing an existing report. Compare reported timestamps with the contact sheet. Scene-change candidates can also be caused by fast motion, camera movement, flashes, lighting changes, or animated transitions; this is not semantic object or camera-path validation. See [scene-change review](docs/scene-change-review.md).
+
 ## Render Tunas Kecil
 
 ```bash
