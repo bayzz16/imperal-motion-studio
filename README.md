@@ -8,6 +8,7 @@ A reusable, multi-project video production workspace powered by [Remotion](https
 - **TunasDewa** — a 90-second cinematic metaphor about a seed growing into a monumental tree.
 - **TunasPohon** — a 90-second botanical animation following a generic broadleaf tree from seed germination to mature tree, with roots, trunk, branches, foliage, weather, and Indonesian neural narration.
 - **ImperialSolTeaser** — a 72-second vertical Minecraft-inspired cinematic teaser for Imperial × Slice of Life. It deliberately avoids revealing unreleased server features.
+- **GravityBasics** — an Indonesian physics lesson with original vector animation explaining mass, weight, gravitational acceleration, and differences between Earth, the Moon, and Mars.
 
 All projects are separate Remotion compositions registered in `src/projects/registry.ts`. Existing projects remain independent.
 
@@ -97,6 +98,14 @@ npm run analyze:scenes -- out/your-video.mp4
 
 The report is written beside the video as `your-video.scene-changes.json`. Use `--threshold 12` to set the FFmpeg detector threshold, `--output path.json` to choose a report path, and `--force` only when replacing an existing report. Compare reported timestamps with the contact sheet. Scene-change candidates can also be caused by fast motion, camera movement, flashes, lighting changes, or animated transitions; this is not semantic object or camera-path validation. See [scene-change review](docs/scene-change-review.md).
 
+## Render the gravity lesson
+
+```bash
+npm run render:gravity
+```
+
+Output: `out/gravity-basics.mp4`. The lesson uses NASA-sourced reference values and original vector animation. See [the gravity video specification](docs/gravity-basics-video.md).
+
 ## Render Tunas Kecil
 
 ```bash
@@ -153,9 +162,9 @@ Output: `out/tunas-dewa.mp4`. The narration voice, speaking rate, and pitch can 
 The **Render video** workflow supports both:
 
 - **Automatic rendering:** pushes to `main` that change files under `.github/workflows/`, `src/`, `scripts/`, `public/`, or `package.json`. The default render is **TunasDewa**.
-- **Manual rendering:** open **Actions → Render video → Run workflow**, then enter a registered composition ID and an MP4 filename. Available IDs: `TunasKecil`, `TunasDewa`, `TunasPohon`, `TrigonometriPraktik`, `KyandraRoast`, `GalaxyEducation`, and `ImperialSolTeaser`.
+- **Manual rendering:** open **Actions → Render video → Run workflow**, then enter a registered composition ID and an MP4 filename. Available IDs: `TunasKecil`, `TunasDewa`, `TunasPohon`, `TrigonometriPraktik`, `KyandraRoast`, `GalaxyEducation`, `SaifulSagita`, `GravityBasics`, and `ImperialSolTeaser`.
 
-For the botanical growth test, use composition ID `TunasPohon` and filename `tunas-pohon.mp4`. For the new teaser, use composition ID `ImperialSolTeaser` and filename `imperial-sol-teaser.mp4`. The workflow generates the narration that matches the selected composition, renders the MP4, and uploads it as an artifact. After a successful run, download the MP4 from that run's **Artifacts** section.
+For the physics lesson, use composition ID `GravityBasics` and filename `gravity-basics.mp4`. The workflow generates the Indonesian neural narration and measured scene timing automatically. For the botanical growth test, use composition ID `TunasPohon` and filename `tunas-pohon.mp4`. For the new teaser, use composition ID `ImperialSolTeaser` and filename `imperial-sol-teaser.mp4`. The workflow generates the narration that matches the selected composition, renders the MP4, and uploads it as an artifact. After a successful run, download the MP4 from that run's **Artifacts** section.
 
 Before TTS setup, FFmpeg installation, audio generation, narration generation, and MP4 rendering, the workflow runs the project asset release gate. Existing project IDs temporarily allowlisted during migration may render without a manifest while they have no `public/projects/<ProjectId>/` workspace. Once a project workspace is created, it must contain a valid `asset-manifest.json`; new project IDs require a manifest from their first render. Aspect-ratio composition IDs are mapped to their base project automatically; the optional `asset_project_id` input is only an explicit override and must match that base. Pending or blocked rights reviews stop the workflow before media generation. This is a metadata and file-integrity check, not legal clearance. See [render asset release gate](docs/render-asset-release-gate.md).
 For tooling-only commits that should not trigger an automatic MP4 render, include `[skip-render]` in the commit message; manual **workflow_dispatch** runs remain available.

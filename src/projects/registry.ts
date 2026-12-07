@@ -11,6 +11,7 @@ import {KYANDRA_DURATION_FRAMES} from '../generated/kyandra-timing';
 import {GalaxyEducation} from '../GalaxyEducation';
 import {GALAXY_DURATION_FRAMES} from '../generated/galaxy-timing';
 import {SaifulSagita} from '../SaifulSagita';
+import {GravityBasics} from '../GravityBasics';
 import {SAIFUL_SAGITA_DURATION_FRAMES} from '../generated/saiful-sagita-timing';
 
 export type VideoProjectDefinition = {
@@ -27,6 +28,14 @@ export type VideoProjectDefinition = {
  * Add each composition here; project-specific visuals and assets stay isolated.
  */
 export const VIDEO_PROJECTS: VideoProjectDefinition[] = [
+  {
+    id: 'GravityBasics',
+    component: GravityBasics,
+    durationInFrames: 2700,
+    fps: 30,
+    width: 1920,
+    height: 1080,
+  },
   {
     id: 'TunasKecil',
     component: TunasKecil,

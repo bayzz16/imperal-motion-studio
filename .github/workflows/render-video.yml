@@ -64,9 +64,9 @@ jobs:
 
       - name: Validate render inputs
         env:
-          COMPOSITION_ID: ${{ inputs.composition_id || (contains(github.event.head_commit.message, '[render:saiful-sagita]') && 'SaifulSagita') || ((contains(github.event.head_commit.message, '[render:galaxy]') || contains(github.event.head_commit.message, '[test:galaxy]')) && 'GalaxyEducation') || (contains(github.event.head_commit.message, '[render:kyandra]') && 'KyandraRoast') || (contains(github.event.head_commit.message, '[render:trigonometri]') && 'TrigonometriPraktik') || (contains(github.event.head_commit.message, '[render:imperial-sol]') && 'ImperialSolTeaser') || (contains(github.event.head_commit.message, '[render:tunas-pohon]') && 'TunasPohon') || 'TunasDewa' }}
+          COMPOSITION_ID: ${{ inputs.composition_id || (contains(github.event.head_commit.message, '[render:saiful-sagita]') && 'SaifulSagita') || ((contains(github.event.head_commit.message, '[render:galaxy]') || contains(github.event.head_commit.message, '[test:galaxy]')) && 'GalaxyEducation') || (contains(github.event.head_commit.message, '[render:kyandra]') && 'KyandraRoast') || (contains(github.event.head_commit.message, '[render:gravity]') && 'GravityBasics') || (contains(github.event.head_commit.message, '[render:trigonometri]') && 'TrigonometriPraktik') || (contains(github.event.head_commit.message, '[render:imperial-sol]') && 'ImperialSolTeaser') || (contains(github.event.head_commit.message, '[render:tunas-pohon]') && 'TunasPohon') || 'TunasDewa' }}
           ASSET_PROJECT_ID: ${{ inputs.asset_project_id || '' }}
-          OUTPUT_FILENAME: ${{ inputs.output_filename || (contains(github.event.head_commit.message, '[render:saiful-sagita]') && 'saiful-dan-sagita.mp4') || ((contains(github.event.head_commit.message, '[render:galaxy]') || contains(github.event.head_commit.message, '[test:galaxy]')) && 'tata-surya-bima-sakti.mp4') || (contains(github.event.head_commit.message, '[render:kyandra]') && 'kyandra-roast.mp4') || (contains(github.event.head_commit.message, '[render:trigonometri]') && 'praktik-trigonometri.mp4') || (contains(github.event.head_commit.message, '[render:imperial-sol]') && 'imperial-sol-teaser.mp4') || (contains(github.event.head_commit.message, '[render:tunas-pohon]') && 'tunas-pohon.mp4') || 'tunas-dewa.mp4' }}
+          OUTPUT_FILENAME: ${{ inputs.output_filename || (contains(github.event.head_commit.message, '[render:saiful-sagita]') && 'saiful-dan-sagita.mp4') || ((contains(github.event.head_commit.message, '[render:galaxy]') || contains(github.event.head_commit.message, '[test:galaxy]')) && 'tata-surya-bima-sakti.mp4') || (contains(github.event.head_commit.message, '[render:kyandra]') && 'kyandra-roast.mp4') || (contains(github.event.head_commit.message, '[render:gravity]') && 'gravity-basics.mp4') || (contains(github.event.head_commit.message, '[render:trigonometri]') && 'praktik-trigonometri.mp4') || (contains(github.event.head_commit.message, '[render:imperial-sol]') && 'imperial-sol-teaser.mp4') || (contains(github.event.head_commit.message, '[render:tunas-pohon]') && 'tunas-pohon.mp4') || 'tunas-dewa.mp4' }}
         run: |
           if [[ ! "$COMPOSITION_ID" =~ ^[A-Za-z0-9_-]+$ ]]; then
             echo "Invalid composition ID"
@@ -107,7 +107,7 @@ jobs:
 
       - name: Generate composition-specific Indonesian neural narration
         env:
-          COMPOSITION_ID: ${{ inputs.composition_id || (contains(github.event.head_commit.message, '[render:saiful-sagita]') && 'SaifulSagita') || ((contains(github.event.head_commit.message, '[render:galaxy]') || contains(github.event.head_commit.message, '[test:galaxy]')) && 'GalaxyEducation') || (contains(github.event.head_commit.message, '[render:kyandra]') && 'KyandraRoast') || (contains(github.event.head_commit.message, '[render:trigonometri]') && 'TrigonometriPraktik') || (contains(github.event.head_commit.message, '[render:imperial-sol]') && 'ImperialSolTeaser') || (contains(github.event.head_commit.message, '[render:tunas-pohon]') && 'TunasPohon') || 'TunasDewa' }}
+          COMPOSITION_ID: ${{ inputs.composition_id || (contains(github.event.head_commit.message, '[render:saiful-sagita]') && 'SaifulSagita') || ((contains(github.event.head_commit.message, '[render:galaxy]') || contains(github.event.head_commit.message, '[test:galaxy]')) && 'GalaxyEducation') || (contains(github.event.head_commit.message, '[render:kyandra]') && 'KyandraRoast') || (contains(github.event.head_commit.message, '[render:gravity]') && 'GravityBasics') || (contains(github.event.head_commit.message, '[render:trigonometri]') && 'TrigonometriPraktik') || (contains(github.event.head_commit.message, '[render:imperial-sol]') && 'ImperialSolTeaser') || (contains(github.event.head_commit.message, '[render:tunas-pohon]') && 'TunasPohon') || 'TunasDewa' }}
           TTS_VOICE: id-ID-ArdiNeural
           TTS_RATE: -4%
           TTS_PITCH: -2Hz
@@ -118,6 +118,8 @@ jobs:
             node scripts/generate-tunas-dewa-voice.cjs
           elif [ "$COMPOSITION_ID" = "TunasPohon" ]; then
             node scripts/generate-tunas-pohon-voice.cjs
+          elif [ "$COMPOSITION_ID" = "GravityBasics" ]; then
+            node scripts/generate-gravity-voice.cjs
           elif [ "$COMPOSITION_ID" = "TrigonometriPraktik" ]; then
             node scripts/generate-trigonometri-voice.cjs
           elif [ "$COMPOSITION_ID" = "GalaxyEducation" ]; then
@@ -133,21 +135,40 @@ jobs:
 
       - name: Render MP4
         env:
-          COMPOSITION_ID: ${{ inputs.composition_id || (contains(github.event.head_commit.message, '[render:saiful-sagita]') && 'SaifulSagita') || ((contains(github.event.head_commit.message, '[render:galaxy]') || contains(github.event.head_commit.message, '[test:galaxy]')) && 'GalaxyEducation') || (contains(github.event.head_commit.message, '[render:kyandra]') && 'KyandraRoast') || (contains(github.event.head_commit.message, '[render:trigonometri]') && 'TrigonometriPraktik') || (contains(github.event.head_commit.message, '[render:imperial-sol]') && 'ImperialSolTeaser') || (contains(github.event.head_commit.message, '[render:tunas-pohon]') && 'TunasPohon') || 'TunasDewa' }}
-          OUTPUT_FILENAME: ${{ inputs.output_filename || (contains(github.event.head_commit.message, '[render:saiful-sagita]') && 'saiful-dan-sagita.mp4') || ((contains(github.event.head_commit.message, '[render:galaxy]') || contains(github.event.head_commit.message, '[test:galaxy]')) && 'tata-surya-bima-sakti.mp4') || (contains(github.event.head_commit.message, '[render:kyandra]') && 'kyandra-roast.mp4') || (contains(github.event.head_commit.message, '[render:trigonometri]') && 'praktik-trigonometri.mp4') || (contains(github.event.head_commit.message, '[render:imperial-sol]') && 'imperial-sol-teaser.mp4') || (contains(github.event.head_commit.message, '[render:tunas-pohon]') && 'tunas-pohon.mp4') || 'tunas-dewa.mp4' }}
+          COMPOSITION_ID: ${{ inputs.composition_id || (contains(github.event.head_commit.message, '[render:saiful-sagita]') && 'SaifulSagita') || ((contains(github.event.head_commit.message, '[render:galaxy]') || contains(github.event.head_commit.message, '[test:galaxy]')) && 'GalaxyEducation') || (contains(github.event.head_commit.message, '[render:kyandra]') && 'KyandraRoast') || (contains(github.event.head_commit.message, '[render:gravity]') && 'GravityBasics') || (contains(github.event.head_commit.message, '[render:trigonometri]') && 'TrigonometriPraktik') || (contains(github.event.head_commit.message, '[render:imperial-sol]') && 'ImperialSolTeaser') || (contains(github.event.head_commit.message, '[render:tunas-pohon]') && 'TunasPohon') || 'TunasDewa' }}
+          OUTPUT_FILENAME: ${{ inputs.output_filename || (contains(github.event.head_commit.message, '[render:saiful-sagita]') && 'saiful-dan-sagita.mp4') || ((contains(github.event.head_commit.message, '[render:galaxy]') || contains(github.event.head_commit.message, '[test:galaxy]')) && 'tata-surya-bima-sakti.mp4') || (contains(github.event.head_commit.message, '[render:kyandra]') && 'kyandra-roast.mp4') || (contains(github.event.head_commit.message, '[render:gravity]') && 'gravity-basics.mp4') || (contains(github.event.head_commit.message, '[render:trigonometri]') && 'praktik-trigonometri.mp4') || (contains(github.event.head_commit.message, '[render:imperial-sol]') && 'imperial-sol-teaser.mp4') || (contains(github.event.head_commit.message, '[render:tunas-pohon]') && 'tunas-pohon.mp4') || 'tunas-dewa.mp4' }}
         run: |
           mkdir -p out
           npx remotion render src/index.tsx "$COMPOSITION_ID" "out/$OUTPUT_FILENAME" --concurrency="$RENDER_CONCURRENCY" --scale="$RENDER_SCALE" --jpeg-quality="$RENDER_JPEG_QUALITY" --crf="$RENDER_CRF" --log=verbose
 
       - name: Validate rendered MP4 streams and metadata
         env:
-          OUTPUT_FILENAME: ${{ inputs.output_filename || (contains(github.event.head_commit.message, '[render:saiful-sagita]') && 'saiful-dan-sagita.mp4') || ((contains(github.event.head_commit.message, '[render:galaxy]') || contains(github.event.head_commit.message, '[test:galaxy]')) && 'tata-surya-bima-sakti.mp4') || (contains(github.event.head_commit.message, '[render:kyandra]') && 'kyandra-roast.mp4') || (contains(github.event.head_commit.message, '[render:trigonometri]') && 'praktik-trigonometri.mp4') || (contains(github.event.head_commit.message, '[render:imperial-sol]') && 'imperial-sol-teaser.mp4') || (contains(github.event.head_commit.message, '[render:tunas-pohon]') && 'tunas-pohon.mp4') || 'tunas-dewa.mp4' }}
+          OUTPUT_FILENAME: ${{ inputs.output_filename || (contains(github.event.head_commit.message, '[render:saiful-sagita]') && 'saiful-dan-sagita.mp4') || ((contains(github.event.head_commit.message, '[render:galaxy]') || contains(github.event.head_commit.message, '[test:galaxy]')) && 'tata-surya-bima-sakti.mp4') || (contains(github.event.head_commit.message, '[render:kyandra]') && 'kyandra-roast.mp4') || (contains(github.event.head_commit.message, '[render:gravity]') && 'gravity-basics.mp4') || (contains(github.event.head_commit.message, '[render:trigonometri]') && 'praktik-trigonometri.mp4') || (contains(github.event.head_commit.message, '[render:imperial-sol]') && 'imperial-sol-teaser.mp4') || (contains(github.event.head_commit.message, '[render:tunas-pohon]') && 'tunas-pohon.mp4') || 'tunas-dewa.mp4' }}
         run: node scripts/validate-render.cjs
 
-      - name: Upload MP4 artifact
+      - name: Generate GravityBasics contact sheet
+        if: env.COMPOSITION_ID == 'GravityBasics'
+        env:
+          OUTPUT_FILENAME: ${{ inputs.output_filename || 'gravity-basics.mp4' }}
+        run: |
+          STEM="${OUTPUT_FILENAME%.mp4}"
+          node scripts/create-contact-sheet.cjs "out/$OUTPUT_FILENAME" "out/$STEM-contact-sheet.jpg" --samples 18 --columns 6 --thumb-width 320
+
+      - name: Analyze GravityBasics scene changes
+        if: env.COMPOSITION_ID == 'GravityBasics'
+        env:
+          OUTPUT_FILENAME: ${{ inputs.output_filename || 'gravity-basics.mp4' }}
+        run: |
+          STEM="${OUTPUT_FILENAME%.mp4}"
+          npm run analyze:scenes -- "out/$OUTPUT_FILENAME" --output "out/$STEM.scene-changes.json"
+
+      - name: Upload MP4 and visual QA artifacts
         uses: actions/upload-artifact@v4
         with:
           name: imperal-video-${{ github.run_number }}
-          path: out/*.mp4
+          path: |
+            out/*.mp4
+            out/*-contact-sheet.jpg
+            out/*.scene-changes.json
           if-no-files-found: error
           retention-days: 14
