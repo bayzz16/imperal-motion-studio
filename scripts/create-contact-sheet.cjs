@@ -27,6 +27,12 @@ const parseRational = (value) => {
   return numerator / denominator;
 };
 
+const getFrameRate = (videoStream) => {
+  const average = parseRational(videoStream?.avg_frame_rate);
+  if (Number.isFinite(average) && average > 0) return average;
+  return parseRational(videoStream?.r_frame_rate);
+};
+
 const parseIntegerOption = (value, name, min, max) => {
   if (!/^\d+$/.test(String(value))) throw new Error('Invalid ' + name + ': expected a whole number.');
   const number = Number(value);
@@ -129,6 +135,17 @@ const getThumbnailDimensions = (videoWidth, videoHeight, thumbWidth) => {
   };
 };
 
+const getGridDimensions = (sampleCount, requestedColumns) => {
+  if (!Number.isSafeInteger(sampleCount) || sampleCount < 1 || sampleCount > 64) {
+    throw new Error('Sample count for grid must be between 1 and 64.');
+  }
+  if (!Number.isSafeInteger(requestedColumns) || requestedColumns < 1 || requestedColumns > 8) {
+    throw new Error('Grid columns must be between 1 and 8.');
+  }
+  const columns = Math.min(sampleCount, requestedColumns);
+  return {columns, rows: Math.ceil(sampleCount / columns)};
+};
+
 const buildTileFilter = ({columns, rows, padding, margin}) => {
   for (const [name, value, min, max] of [
     ['columns', columns, 1, 8],
@@ -166,7 +183,7 @@ const readVideoMetadata = (inputPath) => {
   const metadata = JSON.parse(output);
   const video = (metadata.streams || []).find((stream) => stream.codec_type === 'video');
   const durationSeconds = Number(metadata.format?.duration);
-  const frameRate = parseRational(video?.avg_frame_rate || video?.r_frame_rate);
+  const frameRate = getFrameRate(video);
   if (!video || !Number.isSafeInteger(video.width) || !Number.isSafeInteger(video.height)) {
     throw new Error('Input does not contain a video stream with valid dimensions.');
   }
@@ -241,13 +258,14 @@ const createContactSheet = (options) => {
       frameRate: metadata.frameRate,
       sourceResolution: {width: metadata.width, height: metadata.height},
       thumbnailResolution: thumbnail,
-      grid: {columns: options.columns, rows, padding: options.padding, margin: options.margin},
+      grid: {columns: grid.columns, rows: grid.rows, padding: options.padding, margin: options.margin},
       requestedSampleCount: options.samples,
       sampleCount: timestamps.length,
       samples: timestamps.map((timestampSeconds, index) => ({index: index + 1, timestampSeconds})),
       note: 'Samples are evenly spaced from the first frame to the last frame interval; inspect the original video before approving visual quality.',
     };
-    fs.writeFileSync(options.manifestPath, JSON.stringify(manifest, null, 2) + '\n', {flag: options.force ? 'w' : 'wx'});
+    fs.writeFileSync(options.manifestPath, JSON.stringify(manifest, null, 2) + '
+', {flag: options.force ? 'w' : 'wx'});
     return {outputPath: options.outputPath, manifestPath: options.manifestPath, manifest};
   } finally {
     fs.rmSync(tempDirectory, {recursive: true, force: true});
