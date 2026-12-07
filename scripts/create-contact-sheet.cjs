@@ -82,7 +82,20 @@ const parseArgs = (args) => {
   return {...options, inputPath, outputPath, manifestPath: outputPath + '.json'};
 };
 
-const getEffectiveSampleCount = (requestedCount, durationSeconds, frameRate) => {\n  if (!Number.isSafeInteger(requestedCount) || requestedCount < 2 || requestedCount > 64) {\n    throw new Error('Requested sample count must be between 2 and 64.');\n  }\n  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) {\n    throw new Error('Video duration must be a positive finite number.');\n  }\n  if (!Number.isFinite(frameRate) || frameRate <= 0) {\n    throw new Error('Video frame rate must be a positive finite number.');\n  }\n  return Math.min(requestedCount, Math.max(2, Math.floor(durationSeconds * frameRate)));\n};\n\nconst buildSampleTimestamps = (durationSeconds, sampleCount, frameRate) => {
+const getEffectiveSampleCount = (requestedCount, durationSeconds, frameRate) => {
+  if (!Number.isSafeInteger(requestedCount) || requestedCount < 2 || requestedCount > 64) {
+    throw new Error('Requested sample count must be between 2 and 64.');
+  }
+  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) {
+    throw new Error('Video duration must be a positive finite number.');
+  }
+  if (!Number.isFinite(frameRate) || frameRate <= 0) {
+    throw new Error('Video frame rate must be a positive finite number.');
+  }
+  return Math.min(requestedCount, Math.max(2, Math.floor(durationSeconds * frameRate)));
+};
+
+const buildSampleTimestamps = (durationSeconds, sampleCount, frameRate) => {
   if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) {
     throw new Error('Video duration must be a positive finite number.');
   }
@@ -166,7 +179,8 @@ const readVideoMetadata = (inputPath) => {
 
 const createContactSheet = (options) => {
   const metadata = readVideoMetadata(options.inputPath);
-  const sampleCount = getEffectiveSampleCount(options.samples, metadata.durationSeconds, metadata.frameRate);\n  const timestamps = buildSampleTimestamps(metadata.durationSeconds, sampleCount, metadata.frameRate);
+  const sampleCount = getEffectiveSampleCount(options.samples, metadata.durationSeconds, metadata.frameRate);
+  const timestamps = buildSampleTimestamps(metadata.durationSeconds, sampleCount, metadata.frameRate);
   const thumbnail = getThumbnailDimensions(metadata.width, metadata.height, options.thumbWidth);
   const rows = Math.ceil(timestamps.length / options.columns);
   const tileFilter = buildTileFilter({
@@ -228,11 +242,13 @@ const createContactSheet = (options) => {
       sourceResolution: {width: metadata.width, height: metadata.height},
       thumbnailResolution: thumbnail,
       grid: {columns: options.columns, rows, padding: options.padding, margin: options.margin},
-      requestedSampleCount: options.samples,\n      sampleCount: timestamps.length,
+      requestedSampleCount: options.samples,
+      sampleCount: timestamps.length,
       samples: timestamps.map((timestampSeconds, index) => ({index: index + 1, timestampSeconds})),
       note: 'Samples are evenly spaced from the first frame to the last frame interval; inspect the original video before approving visual quality.',
     };
-    fs.writeFileSync(options.manifestPath, JSON.stringify(manifest, null, 2) + '\n', {flag: options.force ? 'w' : 'wx'});
+    fs.writeFileSync(options.manifestPath, JSON.stringify(manifest, null, 2) + '
+', {flag: options.force ? 'w' : 'wx'});
     return {outputPath: options.outputPath, manifestPath: options.manifestPath, manifest};
   } finally {
     fs.rmSync(tempDirectory, {recursive: true, force: true});
@@ -261,7 +277,8 @@ module.exports = {
   USAGE,
   parseRational,
   parseArgs,
-  buildSampleTimestamps,\n  getEffectiveSampleCount,
+  buildSampleTimestamps,
+  getEffectiveSampleCount,
   getThumbnailDimensions,
   buildTileFilter,
   readVideoMetadata,
