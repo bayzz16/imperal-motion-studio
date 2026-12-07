@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const {
   parseRational,
-  buildSampleTimestamps,
+  buildSampleTimestamps,\n  getEffectiveSampleCount,
   parseArgs,
   buildTileFilter,
   getThumbnailDimensions,
@@ -29,7 +29,7 @@ test('sample timestamps span the clip without selecting its exclusive end', () =
   }
 });
 
-test('sample timestamp inputs are validated', () => {
+test('short videos reduce the requested sample count to available frames', () => {\n  assert.equal(getEffectiveSampleCount(16, 0.5, 30), 15);\n  assert.equal(getEffectiveSampleCount(8, 10, 30), 8);\n  assert.throws(() => getEffectiveSampleCount(1, 10, 30), /between 2 and 64/);\n});\n\ntest('sample timestamp inputs are validated', () => {
   assert.throws(() => buildSampleTimestamps(0, 5, 30), /duration/);
   assert.throws(() => buildSampleTimestamps(10, 1, 30), /between 2 and 64/);
   assert.throws(() => buildSampleTimestamps(10, 65, 30), /between 2 and 64/);
