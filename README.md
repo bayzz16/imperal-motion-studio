@@ -25,7 +25,7 @@ All projects are separate Remotion compositions registered in `src/projects/regi
 - Reusable animated celestial-body visuals (axial rotation, surface shading, atmosphere, clouds, and ring layers) in `src/visual/`, now used by Galaxy Education.
 - Shared cinematic finishing layer applied to every registered composition: subtle camera movement, restrained color grade, vignette, and low-opacity film texture.
 - Extended MP4 quality checks for audio/video presence, dimensions, frame rate, A/V duration drift, full-stream decoding, possible black/frozen sections, and measured audio volume.
-- Motion regression tests plus MP4 validation for video/audio streams, duration, dimensions, frame rate, A/V drift, and full-stream decode diagnostics.
+- Motion regression tests plus MP4 validation for video/audio streams, duration, dimensions, frame rate, A/V drift, and full-stream decode diagnostics.\n- Render contact-sheet generation with an adjacent JSON frame/time manifest for fast visual review of representative moments.
 - GitHub Actions rendering to MP4, with downloadable artifacts retained for 14 days.
 
 
