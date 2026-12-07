@@ -75,6 +75,18 @@ npm run compositions
 npm run validate:render
 ```
 
+## Create a render contact sheet
+
+After rendering an MP4, generate a contact sheet and a JSON manifest mapping each thumbnail to its timestamp:
+
+```bash
+npm run contact-sheet -- out/your-video.mp4
+# Optional: choose the output and sampling density
+node scripts/create-contact-sheet.cjs out/your-video.mp4 out/review.jpg --samples 20 --columns 4 --thumb-width 320
+```
+
+The script requires FFmpeg and FFprobe on PATH. It samples the clip at evenly spaced frame times, preserves the source aspect ratio in each thumbnail, and writes `out/review.jpg.json` with source metadata, grid geometry, and timestamps for every tile. Existing output files are protected by default; pass `--force` only when replacement is intended. A contact sheet is a review aid, not automatic creative approval.
+
 ## Render Tunas Kecil
 
 ```bash
