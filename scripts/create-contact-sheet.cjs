@@ -28,7 +28,7 @@ const parseRational = (value) => {
 };
 
 const parseIntegerOption = (value, name, min, max) => {
-  if (!/^\\d+$/.test(String(value))) throw new Error('Invalid ' + name + ': expected a whole number.');
+  if (!/^\d+$/.test(String(value))) throw new Error('Invalid ' + name + ': expected a whole number.');
   const number = Number(value);
   if (!Number.isSafeInteger(number) || number < min || number > max) {
     throw new Error(name + ' must be between ' + min + ' and ' + max + '.');
@@ -247,7 +247,7 @@ const createContactSheet = (options) => {
       samples: timestamps.map((timestampSeconds, index) => ({index: index + 1, timestampSeconds})),
       note: 'Samples are evenly spaced from the first frame to the last frame interval; inspect the original video before approving visual quality.',
     };
-    fs.writeFileSync(options.manifestPath, JSON.stringify(manifest, null, 2) + '\\n', {flag: options.force ? 'w' : 'wx'});
+    fs.writeFileSync(options.manifestPath, JSON.stringify(manifest, null, 2) + '\n', {flag: options.force ? 'w' : 'wx'});
     return {outputPath: options.outputPath, manifestPath: options.manifestPath, manifest};
   } finally {
     fs.rmSync(tempDirectory, {recursive: true, force: true});
