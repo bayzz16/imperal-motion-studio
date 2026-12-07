@@ -232,6 +232,8 @@ const createContactSheet = (options) => {
         '-frames:v', '1',
         '-vf', videoFilter,
         '-q:v', '3',
+        // FFmpeg's MJPEG encoder requires an explicit full-range pixel format.
+        '-pix_fmt', 'yuvj420p',
         '-y', framePath,
       ], 'Frame extraction at ' + timestamp.toFixed(3) + ' seconds');
       if (!fs.existsSync(framePath) || fs.statSync(framePath).size === 0) {
@@ -247,6 +249,8 @@ const createContactSheet = (options) => {
       '-frames:v', '1',
       '-vf', tileFilter,
       '-q:v', '2',
+      // Keep the final JPEG full-range too; newer FFmpeg builds reject implicit yuv420p.
+      '-pix_fmt', 'yuvj420p',
       '-y', options.outputPath,
     ], 'Contact sheet assembly');
 
