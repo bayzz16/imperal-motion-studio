@@ -121,8 +121,8 @@ test('creates a real contact sheet and frame manifest from a synthetic MP4', {
     ], {encoding: 'utf8'});
     assert.equal(imageProbe.status, 0, imageProbe.stderr || 'Could not inspect contact sheet image');
     const dimensions = JSON.parse(imageProbe.stdout).streams[0];
-    assert.equal(dimensions.width, 344);
-    assert.equal(dimensions.height, 204);
+    assert.equal(dimensions.width, 356);
+    assert.equal(dimensions.height, 216);
   } finally {
     fs.rmSync(directory, {recursive: true, force: true});
   }
