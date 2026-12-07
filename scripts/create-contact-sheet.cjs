@@ -206,6 +206,10 @@ const createContactSheet = (options) => {
     padding: options.padding,
     margin: options.margin,
   });
+  const outputExtension = path.extname(options.outputPath).toLowerCase();
+  const outputPixelFormat = ['.jpg', '.jpeg'].includes(outputExtension)
+    ? 'yuvj420p'
+    : outputExtension === '.png' ? 'rgb24' : 'yuv420p';
 
   fs.mkdirSync(path.dirname(options.outputPath), {recursive: true});
   if (!options.force && fs.existsSync(options.outputPath)) {
@@ -249,8 +253,8 @@ const createContactSheet = (options) => {
       '-frames:v', '1',
       '-vf', tileFilter,
       '-q:v', '2',
-      // Keep the final JPEG full-range too; newer FFmpeg builds reject implicit yuv420p.
-      '-pix_fmt', 'yuvj420p',
+      // Select a pixel format supported by the chosen image encoder.
+      '-pix_fmt', outputPixelFormat,
       '-y', options.outputPath,
     ], 'Contact sheet assembly');
 
