@@ -70,6 +70,7 @@ test('CLI rejects malformed, unsupported, and conflicting options', () => {
   assert.throws(() => parseArgs(['/tmp/source.mp4', '--thumb-width', '20']), /thumb width/);
   assert.throws(() => parseArgs(['/tmp/source.mp4', '--unknown', '1']), /Unknown option/);
   assert.throws(() => parseArgs(['/tmp/source.mp4', '/tmp/source.mp4']), /must not overwrite input/);
+  assert.throws(() => parseArgs(['/tmp/source.mp4', '/tmp/review.mov']), /Output image must use/);
 });
 
 test('tile geometry and filter use deterministic rows and columns', () => {
