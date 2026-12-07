@@ -14,7 +14,18 @@ const lines=[
 const dir=path.join(process.cwd(),'public','audio');fs.mkdirSync(dir,{recursive:true});
 const out=path.join(dir,'gravity-narration.mp3');
 const exe=process.env.EDGE_TTS_BIN||path.join(process.cwd(),'.venv-tts',process.platform==='win32'?'Scripts/edge-tts.exe':'bin/edge-tts');
-const run=(cmd,args)=>{const r=spawnSync(cmd,args,{encoding:'utf8'});if(r.error||r.status!==0)throw new Error(r.error?.message||r.stderr||cmd+' failed');return r.stdout.trim();};
+const run=(cmd,args)=>{
+ for(let attempt=1;attempt<=3;attempt++){
+  const r=spawnSync(cmd,args,{encoding:'utf8',timeout:120000});
+  if(!r.error&&r.status===0)return r.stdout.trim();
+  const detail=r.error?.message||r.stderr||cmd+' failed';
+  const retryable=/NoAudioReceived|WebSocket|connection|timed out|timeout/i.test(detail);
+  if(attempt===3||!retryable)throw new Error(detail);
+  console.warn('Temporary TTS/connection failure; retry '+(attempt+1)+'/3');
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,1500*attempt);
+ }
+ throw new Error(cmd+' failed after retries');
+};
 const segments=[],durations=[];
 for(let i=0;i<lines.length;i++){
  const p=path.join(dir,'gravity-line-'+String(i+1).padStart(2,'0')+'.mp3');
