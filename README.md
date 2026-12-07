@@ -26,6 +26,7 @@ All projects are separate Remotion compositions registered in `src/projects/regi
 - Shared cinematic finishing layer applied to every registered composition: subtle camera movement, restrained color grade, vignette, and low-opacity film texture.
 - Extended MP4 quality checks for audio/video presence, dimensions, frame rate, A/V duration drift, full-stream decoding, possible black/frozen sections, and measured audio volume.
 - Motion regression tests plus MP4 validation for video/audio streams, duration, dimensions, frame rate, A/V drift, and full-stream decode diagnostics.
+- Render contact-sheet generation with an adjacent JSON frame/time manifest for fast visual review of representative moments.
 - GitHub Actions rendering to MP4, with downloadable artifacts retained for 14 days.
 
 
@@ -73,6 +74,18 @@ npm test
 npm run compositions
 npm run validate:render
 ```
+
+## Create a render contact sheet
+
+After rendering an MP4, generate a contact sheet and a JSON manifest mapping each thumbnail to its timestamp:
+
+```bash
+npm run contact-sheet -- out/your-video.mp4
+# Optional: choose the output and sampling density
+node scripts/create-contact-sheet.cjs out/your-video.mp4 out/review.jpg --samples 20 --columns 4 --thumb-width 320
+```
+
+The script requires FFmpeg and FFprobe on PATH. It samples the clip at evenly spaced frame times, preserves the source aspect ratio in each thumbnail, and writes `out/review.jpg.json` with source metadata, grid geometry, and timestamps for every tile. Existing output files are protected by default; pass `--force` only when replacement is intended. A contact sheet is a review aid, not automatic creative approval.
 
 ## Render Tunas Kecil
 
