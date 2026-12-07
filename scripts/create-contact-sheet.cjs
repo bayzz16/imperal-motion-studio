@@ -72,11 +72,11 @@ const parseArgs = (args) => {
   const outputPath = path.resolve(
     positional[1] || path.join(path.dirname(inputPath), path.basename(inputPath, path.extname(inputPath)) + '.contact-sheet.jpg'),
   );
+  if (inputPath === outputPath) throw new Error('Output image must not overwrite input video.');
   const extension = path.extname(outputPath).toLowerCase();
   if (!['.jpg', '.jpeg', '.png', '.webp'].includes(extension)) {
     throw new Error('Output image must use .jpg, .jpeg, .png, or .webp.');
   }
-  if (inputPath === outputPath) throw new Error('Output image must not overwrite input video.');
   if (options.columns > options.samples) throw new Error('Columns cannot exceed the number of samples.');
 
   return {...options, inputPath, outputPath, manifestPath: outputPath + '.json'};
