@@ -28,7 +28,7 @@ export const GravityBasics:React.FC=()=>{
  const music=interpolate(frame,[0,60,GRAVITY_DURATION_FRAMES-90,GRAVITY_DURATION_FRAMES],[0,.10,.10,0],clamp);
  return <><Audio src={staticFile('audio/music-bed.wav')} volume={music}/><Audio src={staticFile('audio/gravity-narration.mp3')} volume={1}/>
  <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 52%,#172b48 0%,#070d1c 78%)',color:'#f8fafc',fontFamily:'Arial,sans-serif',overflow:'hidden'}}>
- {stars.map((s,i)=><circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#fff" opacity={s.o}/>)}
+ {stars.map((s,i)=><span key={i} style={{position:'absolute',left:s.x,top:s.y,width:s.r*2,height:s.r*2,borderRadius:'50%',background:'#fff',opacity:s.o}}/>)}
  <div style={{position:'absolute',top:42,left:70,right:70,display:'flex',justifyContent:'space-between',fontSize:17,letterSpacing:4,color:'#cbd5e1'}}><span>IMPERAL • FISIKA</span><span>{String(idx+1).padStart(2,'0')} / 08</span></div>
  <div style={{position:'absolute',top:125,left:100,right:100,textAlign:'center',opacity:fade,transform:`translateY(${rise}px)`,zIndex:3}}>
  <div style={{fontSize:19,letterSpacing:5,fontWeight:900,color:scene.accent,marginBottom:22}}>{scene.tag}</div>
