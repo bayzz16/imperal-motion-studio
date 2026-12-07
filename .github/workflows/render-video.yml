@@ -146,10 +146,29 @@ jobs:
           OUTPUT_FILENAME: ${{ inputs.output_filename || (contains(github.event.head_commit.message, '[render:saiful-sagita]') && 'saiful-dan-sagita.mp4') || ((contains(github.event.head_commit.message, '[render:galaxy]') || contains(github.event.head_commit.message, '[test:galaxy]')) && 'tata-surya-bima-sakti.mp4') || (contains(github.event.head_commit.message, '[render:kyandra]') && 'kyandra-roast.mp4') || (contains(github.event.head_commit.message, '[render:gravity]') && 'gravity-basics.mp4') || (contains(github.event.head_commit.message, '[render:trigonometri]') && 'praktik-trigonometri.mp4') || (contains(github.event.head_commit.message, '[render:imperial-sol]') && 'imperial-sol-teaser.mp4') || (contains(github.event.head_commit.message, '[render:tunas-pohon]') && 'tunas-pohon.mp4') || 'tunas-dewa.mp4' }}
         run: node scripts/validate-render.cjs
 
-      - name: Upload MP4 artifact
+      - name: Generate GravityBasics contact sheet
+        if: env.COMPOSITION_ID == 'GravityBasics'
+        env:
+          OUTPUT_FILENAME: ${{ inputs.output_filename || 'gravity-basics.mp4' }}
+        run: |
+          STEM="${OUTPUT_FILENAME%.mp4}"
+          node scripts/create-contact-sheet.cjs "out/$OUTPUT_FILENAME" "out/$STEM-contact-sheet.jpg" --samples 18 --columns 6 --thumb-width 320
+
+      - name: Analyze GravityBasics scene changes
+        if: env.COMPOSITION_ID == 'GravityBasics'
+        env:
+          OUTPUT_FILENAME: ${{ inputs.output_filename || 'gravity-basics.mp4' }}
+        run: |
+          STEM="${OUTPUT_FILENAME%.mp4}"
+          npm run analyze:scenes -- "out/$OUTPUT_FILENAME" --output "out/$STEM.scene-changes.json"
+
+      - name: Upload MP4 and visual QA artifacts
         uses: actions/upload-artifact@v4
         with:
           name: imperal-video-${{ github.run_number }}
-          path: out/*.mp4
+          path: |
+            out/*.mp4
+            out/*-contact-sheet.jpg
+            out/*.scene-changes.json
           if-no-files-found: error
           retention-days: 14
