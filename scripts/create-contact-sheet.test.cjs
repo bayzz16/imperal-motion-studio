@@ -2,6 +2,10 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {spawnSync} = require('node:child_process');
 const {
   parseRational,
   buildSampleTimestamps,
@@ -9,6 +13,7 @@ const {
   parseArgs,
   buildTileFilter,
   getThumbnailDimensions,
+  createContactSheet,
 } = require('./create-contact-sheet.cjs');
 
 test('parseRational accepts decimal and rational frame rates', () => {
@@ -80,4 +85,45 @@ test('tile geometry and filter use deterministic rows and columns', () => {
     buildTileFilter({columns: 4, rows: 3, padding: 12, margin: 16}),
     'tile=4x3:padding=12:margin=16:color=0x202020',
   );
+});
+
+const ffmpegAvailable = spawnSync('ffmpeg', ['-version'], {stdio: 'ignore'}).status === 0;
+const ffprobeAvailable = spawnSync('ffprobe', ['-version'], {stdio: 'ignore'}).status === 0;
+
+test('creates a real contact sheet and frame manifest from a synthetic MP4', {
+  skip: ffmpegAvailable && ffprobeAvailable ? false : 'FFmpeg and FFprobe are required for this integration test',
+}, () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'imperal-contact-sheet-test-'));
+  try {
+    const inputPath = path.join(directory, 'synthetic.mp4');
+    const outputPath = path.join(directory, 'review.jpg');
+    const generated = spawnSync('ffmpeg', [
+      '-hide_banner', '-loglevel', 'error',
+      '-f', 'lavfi', '-i', 'testsrc=size=320x180:rate=24:duration=2',
+      '-an', '-c:v', 'mpeg4', '-pix_fmt', 'yuv420p', '-y', inputPath,
+    ], {encoding: 'utf8'});
+    assert.equal(generated.status, 0, generated.stderr || 'Could not create synthetic MP4');
+
+    const result = createContactSheet(parseArgs([
+      inputPath, outputPath, '--samples', '4', '--columns', '2', '--thumb-width', '160',
+    ]));
+    assert.ok(fs.statSync(result.outputPath).size > 0);
+    assert.equal(result.manifest.sampleCount, 4);
+    assert.equal(result.manifest.grid.rows, 2);
+    assert.equal(result.manifest.samples[0].timestampSeconds, 0);
+    assert.ok(result.manifest.samples[3].timestampSeconds < result.manifest.durationSeconds);
+    const savedManifest = JSON.parse(fs.readFileSync(result.manifestPath, 'utf8'));
+    assert.equal(savedManifest.sampleCount, 4);
+
+    const imageProbe = spawnSync('ffprobe', [
+      '-v', 'error', '-select_streams', 'v:0',
+      '-show_entries', 'stream=width,height', '-of', 'json', outputPath,
+    ], {encoding: 'utf8'});
+    assert.equal(imageProbe.status, 0, imageProbe.stderr || 'Could not inspect contact sheet image');
+    const dimensions = JSON.parse(imageProbe.stdout).streams[0];
+    assert.equal(dimensions.width, 344);
+    assert.equal(dimensions.height, 204);
+  } finally {
+    fs.rmSync(directory, {recursive: true, force: true});
+  }
 });
