@@ -74,6 +74,9 @@ const run = (command, args, label) => {
 };
 
 const analyzeVideo = (inputPath, threshold = DEFAULT_THRESHOLD) => {
+  if (!Number.isFinite(threshold) || threshold < 0 || threshold > 100) {
+    throw new Error('Threshold must be a number from 0 to 100.');
+  }
   const probe = run('ffprobe', [
     '-v', 'error',
     '-show_entries', 'format=duration:stream=codec_type',
