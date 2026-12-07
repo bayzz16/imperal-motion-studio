@@ -14,7 +14,7 @@ Treat this repository as a reusable production engine, not unrelated one-off com
 - Validate public component inputs and add regression tests for shared helpers.
 - Add heavyweight dependencies only when their rendering benefit is measured.
 
-## Visual standards
+## Development skill routing\n\nUse the applicable Antigravity skills as specialist perspectives rather than treating all catalog entries as universally relevant:\n- `architect-review`: protect project boundaries and shared-engine architecture.\n- `tdd-orchestrator` and the TDD red/green/refactor skills: test behavior before implementation and preserve a green regression suite.\n- `code-review-excellence`: review correctness, security, resource cleanup, and maintainability.\n- `performance-engineer`: measure resource impact and avoid unneeded dependencies.\n- `dx-optimizer`: keep developer commands documented and errors actionable.\n- `ui-visual-validator` and accessibility skills: inspect representative frames, legibility, contrast, and safe areas.\n- `data-storytelling`: use only when structuring explanatory or educational narratives.\n\nThe upstream Antigravity catalog has no dedicated Remotion/video-animation skill. Unity/Godot skills are engine-specific and do not directly apply to this Remotion codebase. The upstream `article-illustrations` skill is explicitly static-only and excludes animation/3D. Do not force unrelated skills into a task.\n\n## Visual standards
 - Build depth with layered lighting, atmospheric perspective, highlights, shadows, texture, parallax, and controlled camera movement.
 - Use object-specific motion: axial spin, orbital movement, environmental drift, and secondary animation.
 - Preserve visual continuity. Avoid static icons when a subject should visibly move.
