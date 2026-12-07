@@ -1,20 +1,20 @@
 # Scene-change review
 
-IMPERAL Motion Studio can produce an advisory scene-change report for an MP4. It uses FFmpeg's \`scdet\` filter and does not modify or re-encode the source video.
+IMPERAL Motion Studio can produce an advisory scene-change report for an MP4. It uses FFmpeg's `scdet` filter and does not modify or re-encode the source video.
 
 ## Run
 
-\`\`\`bash
+```bash
 npm run analyze:scenes -- out/your-video.mp4
-\`\`\`
+```
 
 Optional settings:
 
-\`\`\`bash
+```bash
 node scripts/analyze-scene-changes.cjs out/your-video.mp4 --threshold 12 --output out/review.scene-changes.json
-\`\`\`
+```
 
-The default threshold is 12. FFmpeg documents 8–14 as a useful starting range; footage-specific tuning may be needed. The report contains the source filename, duration, threshold, candidate count, and each candidate timestamp and score. Existing reports are protected; pass \`--force\` only when replacement is intended.
+The default threshold is 12. FFmpeg documents 8–14 as a useful starting range; footage-specific tuning may be needed. The report contains the source filename, duration, threshold, candidate count, and each candidate timestamp and score. Existing reports are protected; pass `--force` only when replacement is intended.
 
 ## Interpretation and limits
 
@@ -24,4 +24,4 @@ Use the JSON timestamps with the contact-sheet manifest to inspect nearby frames
 
 ## Reference
 
-- FFmpeg Filters Documentation, \`scdet\`: https://ffmpeg.org/ffmpeg-filters.html#scdet
+- FFmpeg Filters Documentation, `scdet`: https://ffmpeg.org/ffmpeg-filters.html#scdet
