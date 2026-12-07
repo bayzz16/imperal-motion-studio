@@ -8,11 +8,13 @@ const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {
   parseRational,
+  getFrameRate,
   buildSampleTimestamps,
   getEffectiveSampleCount,
   parseArgs,
   buildTileFilter,
   getThumbnailDimensions,
+  getGridDimensions,
   createContactSheet,
 } = require('./create-contact-sheet.cjs');
 
@@ -22,6 +24,12 @@ test('parseRational accepts decimal and rational frame rates', () => {
   assert.equal(parseRational('29.97'), 29.97);
   assert.ok(Number.isNaN(parseRational('0/0')));
   assert.ok(Number.isNaN(parseRational('invalid')));
+});
+
+test('frame-rate selection falls back when the average rate is unusable', () => {
+  assert.equal(getFrameRate({avg_frame_rate: '0/0', r_frame_rate: '25/1'}), 25);
+  assert.equal(getFrameRate({avg_frame_rate: '24000/1001', r_frame_rate: '24/1'}), 24000 / 1001);
+  assert.ok(Number.isNaN(getFrameRate({avg_frame_rate: '0/0', r_frame_rate: '0/0'})));
 });
 
 test('sample timestamps span the clip without selecting its exclusive end', () => {
@@ -76,6 +84,12 @@ test('CLI rejects malformed, unsupported, and conflicting options', () => {
   assert.throws(() => parseArgs(['/tmp/source.mp4', '--unknown', '1']), /Unknown option/);
   assert.throws(() => parseArgs(['/tmp/source.mp4', '/tmp/source.mp4']), /must not overwrite input/);
   assert.throws(() => parseArgs(['/tmp/source.mp4', '/tmp/review.mov']), /Output image must use/);
+});
+
+test('grid geometry never allocates empty columns for short clips', () => {
+  assert.deepEqual(getGridDimensions(3, 4), {columns: 3, rows: 1});
+  assert.deepEqual(getGridDimensions(16, 4), {columns: 4, rows: 4});
+  assert.throws(() => getGridDimensions(0, 4), /between 1 and 64/);
 });
 
 test('tile geometry and filter use deterministic rows and columns', () => {
