@@ -199,10 +199,10 @@ const createContactSheet = (options) => {
   const sampleCount = getEffectiveSampleCount(options.samples, metadata.durationSeconds, metadata.frameRate);
   const timestamps = buildSampleTimestamps(metadata.durationSeconds, sampleCount, metadata.frameRate);
   const thumbnail = getThumbnailDimensions(metadata.width, metadata.height, options.thumbWidth);
-  const rows = Math.ceil(timestamps.length / options.columns);
+  const grid = getGridDimensions(timestamps.length, options.columns);
   const tileFilter = buildTileFilter({
-    columns: options.columns,
-    rows,
+    columns: grid.columns,
+    rows: grid.rows,
     padding: options.padding,
     margin: options.margin,
   });
@@ -292,10 +292,12 @@ module.exports = {
   DEFAULTS,
   USAGE,
   parseRational,
+  getFrameRate,
   parseArgs,
   buildSampleTimestamps,
   getEffectiveSampleCount,
   getThumbnailDimensions,
+  getGridDimensions,
   buildTileFilter,
   readVideoMetadata,
   createContactSheet,
