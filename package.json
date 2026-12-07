@@ -20,7 +20,8 @@
     "audio:loudness": "node scripts/analyze-loudness.cjs",
     "graphics:safe-area": "node scripts/check-graphic-safe-area.cjs",
     "graphics:contrast": "node scripts/check-contrast.cjs",
-    "contact-sheet": "node scripts/create-contact-sheet.cjs"
+    "contact-sheet": "node scripts/create-contact-sheet.cjs",
+    "analyze:scenes": "node scripts/analyze-scene-changes.cjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.543",
