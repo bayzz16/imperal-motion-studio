@@ -206,6 +206,10 @@ const createContactSheet = (options) => {
     padding: options.padding,
     margin: options.margin,
   });
+  const outputExtension = path.extname(options.outputPath).toLowerCase();
+  const outputPixelFormat = ['.jpg', '.jpeg'].includes(outputExtension)
+    ? 'yuvj420p'
+    : outputExtension === '.png' ? 'rgb24' : 'yuv420p';
 
   fs.mkdirSync(path.dirname(options.outputPath), {recursive: true});
   if (!options.force && fs.existsSync(options.outputPath)) {
@@ -232,6 +236,8 @@ const createContactSheet = (options) => {
         '-frames:v', '1',
         '-vf', videoFilter,
         '-q:v', '3',
+        // FFmpeg's MJPEG encoder requires an explicit full-range pixel format.
+        '-pix_fmt', 'yuvj420p',
         '-y', framePath,
       ], 'Frame extraction at ' + timestamp.toFixed(3) + ' seconds');
       if (!fs.existsSync(framePath) || fs.statSync(framePath).size === 0) {
@@ -247,6 +253,8 @@ const createContactSheet = (options) => {
       '-frames:v', '1',
       '-vf', tileFilter,
       '-q:v', '2',
+      // Select a pixel format supported by the chosen image encoder.
+      '-pix_fmt', outputPixelFormat,
       '-y', options.outputPath,
     ], 'Contact sheet assembly');
 
