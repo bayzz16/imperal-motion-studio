@@ -48,19 +48,19 @@ test('rejects non-text input safely', () => {
 });
 
 test('validates supported cue positioning settings and percentages', () => {
-  const input = 'WEBVTT\\n\\n00:00.000 --> 00:02.000 line:90%,center position:50%,line-left size:80% align:start\\nCaption';
+  const input = 'WEBVTT\n\n00:00.000 --> 00:02.000 line:90%,center position:50%,line-left size:80% align:start\nCaption';
   assert.equal(validateWebVtt(input).valid, true);
-  const vertical = 'WEBVTT\\n\\n00:00.000 --> 00:02.000 vertical:rl line:-1,end\\nCaption';
+  const vertical = 'WEBVTT\n\n00:00.000 --> 00:02.000 vertical:rl line:-1,end\nCaption';
   assert.equal(validateWebVtt(vertical).valid, true);
 });
 
 test('rejects duplicate, unknown, malformed, and out-of-range cue settings', () => {
-  const duplicate = validateWebVtt('WEBVTT\\n\\n00:00.000 --> 00:02.000 align:left align:right\\nCaption');
+  const duplicate = validateWebVtt('WEBVTT\n\n00:00.000 --> 00:02.000 align:left align:right\nCaption');
   assert.ok(duplicate.errors.some(e => e.code === 'cue.setting.duplicate'));
-  const unknown = validateWebVtt('WEBVTT\\n\\n00:00.000 --> 00:02.000 color:red\\nCaption');
+  const unknown = validateWebVtt('WEBVTT\n\n00:00.000 --> 00:02.000 color:red\nCaption');
   assert.ok(unknown.errors.some(e => e.code === 'cue.setting.unknown'));
-  const invalid = validateWebVtt('WEBVTT\\n\\n00:00.000 --> 00:02.000 size:120% vertical:sideways position:50%,top\\nCaption');
+  const invalid = validateWebVtt('WEBVTT\n\n00:00.000 --> 00:02.000 size:120% vertical:sideways position:50%,top\nCaption');
   assert.equal(invalid.errors.filter(e => e.code === 'cue.setting.value').length, 3);
-  const malformed = validateWebVtt('WEBVTT\\n\\n00:00.000 --> 00:02.000 align\\nCaption');
+  const malformed = validateWebVtt('WEBVTT\n\n00:00.000 --> 00:02.000 align\nCaption');
   assert.ok(malformed.errors.some(e => e.code === 'cue.setting.syntax'));
 });
