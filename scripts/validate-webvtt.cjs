@@ -13,6 +13,43 @@ function parseTimestamp(value) {
   return Number.isSafeInteger(total) ? total : null;
 }
 
+function validateCueSettings(settings, line, errors) {
+  if (!settings) return;
+  const seen = new Set();
+  const percentage = (value) => {
+    const match = /^(\d+(?:\.\d+)?)%$/.exec(value);
+    return Boolean(match && Number(match[1]) >= 0 && Number(match[1]) <= 100);
+  };
+  for (const token of settings.trim().split(/[ \t]+/)) {
+    const match = /^([^:]+):(.+)$/.exec(token);
+    if (!match) {
+      errors.push({code: 'cue.setting.syntax', line, message: 'Cue settings must use name:value syntax.'});
+      continue;
+    }
+    const [, name, value] = match;
+    if (seen.has(name)) {
+      errors.push({code: 'cue.setting.duplicate', line, message: 'Cue setting "' + name + '" must not appear more than once.'});
+      continue;
+    }
+    seen.add(name);
+    let valid = false;
+    if (name === 'vertical') valid = value === 'rl' || value === 'lr';
+    else if (name === 'line') valid = /^-?\d+(?:,(?:start|center|end))?$/.test(value) || (() => {
+      const parts = value.split(',');
+      return parts.length <= 2 && percentage(parts[0]) && (parts.length === 1 || ['start', 'center', 'end'].includes(parts[1]));
+    })();
+    else if (name === 'position') {
+      const parts = value.split(',');
+      valid = parts.length <= 2 && percentage(parts[0]) && (parts.length === 1 || ['line-left', 'center', 'line-right'].includes(parts[1]));
+    } else if (name === 'size') valid = percentage(value);
+    else if (name === 'align') valid = ['start', 'center', 'end', 'left', 'right'].includes(value);
+    else if (name === 'region') valid = !/[\s]/.test(value) && !value.includes('-->');
+    else errors.push({code: 'cue.setting.unknown', line, message: 'Unknown WebVTT cue setting "' + name + '".'});
+    if (name !== 'region' && !['vertical', 'line', 'position', 'size', 'align'].includes(name)) continue;
+    if (!valid) errors.push({code: 'cue.setting.value', line, message: 'Invalid value for WebVTT cue setting "' + name + '".'});
+  }
+}
+
 function validateWebVtt(input, options = {}) {
   const errors = [];
   const warnings = [];
@@ -66,6 +103,7 @@ function validateWebVtt(input, options = {}) {
       while (index < lines.length && lines[index].trim() !== '') index++;
       continue;
     }
+    validateCueSettings(timing[3], timingLineNumber, errors);
     const start = parseTimestamp(timing[1]);
     const end = parseTimestamp(timing[2]);
     if (start === null || end === null) {
@@ -120,4 +158,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = {parseTimestamp, validateWebVtt};
+module.exports = {parseTimestamp, validateCueSettings, validateWebVtt};
