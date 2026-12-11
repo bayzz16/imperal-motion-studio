@@ -32,18 +32,18 @@ const analyzeFrameTimestamps = (frames, options = {}) => {
     const delta = timestamps[index] - timestamps[index - 1];
     if (Math.abs(delta) <= 1e-9) duplicateTimestamps++;
     else if (delta < 0) nonMonotonicTimestamps++;
-    else deltas.push(delta);
+    else deltas.push({afterFrame: index - 1, seconds: delta});
   }
-  const medianDelta = median(deltas);
+  const deltaValues = deltas.map((entry) => entry.seconds);
+  const medianDelta = median(deltaValues);
   const tolerance = options.relativeTolerance ?? 0.02;
-  const deviations = medianDelta === null ? [] : deltas.filter((delta) =>
+  const deviations = medianDelta === null ? [] : deltaValues.filter((delta) =>
     Math.abs(delta - medianDelta) > Math.max(1e-6, medianDelta * tolerance));
   const gapThreshold = medianDelta === null ? null : medianDelta * (options.gapFactor ?? 1.5);
   const largeGaps = gapThreshold === null ? [] : deltas
-    .map((delta, index) => ({afterFrame: index, seconds: delta}))
     .filter((entry) => entry.seconds > gapThreshold);
-  const irregularRatio = deltas.length ? deviations.length / deltas.length : 0;
-  const cadence = deltas.length < 2 ? 'insufficient-data'
+  const irregularRatio = deltaValues.length ? deviations.length / deltaValues.length : 0;
+  const cadence = deltaValues.length < 2 ? 'insufficient-data'
     : irregularRatio > (options.irregularRatioThreshold ?? 0.01) ? 'variable-or-irregular'
       : 'constant-like';
   return {
@@ -52,9 +52,9 @@ const analyzeFrameTimestamps = (frames, options = {}) => {
     durationSeconds: timestamps.length > 1 ? timestamps[timestamps.length - 1] - timestamps[0] : 0,
     medianFrameIntervalSeconds: medianDelta,
     medianFps: medianDelta && medianDelta > 0 ? 1 / medianDelta : null,
-    minFrameIntervalSeconds: deltas.length ? Math.min(...deltas) : null,
-    maxFrameIntervalSeconds: deltas.length ? Math.max(...deltas) : null,
-    p95FrameIntervalSeconds: percentile(deltas, 0.95),
+    minFrameIntervalSeconds: deltaValues.length ? Math.min(...deltaValues) : null,
+    maxFrameIntervalSeconds: deltaValues.length ? Math.max(...deltaValues) : null,
+    p95FrameIntervalSeconds: percentile(deltaValues, 0.95),
     irregularIntervalCount: deviations.length,
     irregularIntervalRatio: irregularRatio,
     duplicateTimestamps,
