@@ -85,7 +85,7 @@ const main = () => {
   const json = JSON.stringify(report, null, 2);
   if (outputPath) {
     fs.mkdirSync(path.dirname(path.resolve(outputPath)), {recursive: true});
-    fs.writeFileSync(outputPath, json + '\\n');
+    fs.writeFileSync(outputPath, json + '\n');
   }
   console.log(json);
 };
