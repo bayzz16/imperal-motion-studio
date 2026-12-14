@@ -53,17 +53,28 @@ export const getCameraTransform = ({
   const amount = intensity;
   const panDistance = 36 * amount;
   const zoomDistance = 0.06 * amount;
+  const perceptualZoom = (reverse = false) => interpolate(
+    frame,
+    [0, lastFrame],
+    reverse ? [1 + zoomDistance, 1] : [1, 1 + zoomDistance],
+    {
+      easing: Easing.inOut(Easing.cubic),
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+      output: 'perceptual-scale',
+    },
+  );
 
   switch (preset) {
     case 'push-in':
       return {
-        scale: 1 + zoomDistance * progress,
+        scale: perceptualZoom(),
         translateX: 0,
         translateY: 0,
       };
     case 'pull-out':
       return {
-        scale: 1 + zoomDistance * (1 - progress),
+        scale: perceptualZoom(true),
         translateX: 0,
         translateY: 0,
       };
@@ -81,7 +92,7 @@ export const getCameraTransform = ({
       };
     case 'drift':
       return {
-        scale: 1 + zoomDistance * progress,
+        scale: perceptualZoom(),
         translateX: panDistance * (progress - 0.5),
         translateY: panDistance * 0.2 * (0.5 - progress),
       };

@@ -40,3 +40,13 @@ test('invalid camera timing and intensity are rejected', () => {
   assert.throws(() => getCameraTransform({frame: NaN, durationInFrames: 30, preset: 'drift'}), /finite/);
   assert.throws(() => getCameraTransform({frame: 0, durationInFrames: 30, preset: 'drift', intensity: 3}), /between 0 and 2/);
 });
+
+test('push-in and pull-out use perceptual-area zoom interpolation', () => {
+  const push = getCameraTransform({frame: 45, durationInFrames: 91, preset: 'push-in'});
+  const pull = getCameraTransform({frame: 45, durationInFrames: 91, preset: 'pull-out'});
+  const expected = Math.sqrt((1 ** 2 + 1.06 ** 2) / 2);
+  assert.ok(Math.abs(push.scale - expected) < 1e-10);
+  assert.ok(Math.abs(pull.scale - expected) < 1e-10);
+  assert.equal(getCameraTransform({frame: 0, durationInFrames: 91, preset: 'push-in'}).scale, 1);
+  assert.equal(getCameraTransform({frame: 90, durationInFrames: 91, preset: 'push-in'}).scale, 1.06);
+});
