@@ -38,11 +38,15 @@ export const DuckedMusicTrack: React.FC<DuckedMusicTrackProps> = ({
     [dialogueCues, settings],
   );
 
-  const volume = interpolate(frame, keyframes.inputRange, keyframes.outputRange, {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-    easing: (progress) => easeMusicDuckingProgress(progress, keyframes.curve),
-  });
-
-  return <Audio src={staticFile(src)} volume={volume} loop={loop} />;
+  return (
+    <Audio
+      src={staticFile(src)}
+      volume={interpolate(frame, keyframes.inputRange, keyframes.outputRange, {
+        extrapolateLeft: 'clamp',
+        extrapolateRight: 'clamp',
+        easing: (progress) => easeMusicDuckingProgress(progress, keyframes.curve),
+      })}
+      loop={loop}
+    />
+  );
 };
