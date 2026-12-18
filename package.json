@@ -24,7 +24,8 @@
     "analyze:scenes": "node scripts/analyze-scene-changes.cjs",
     "render:gravity": "node scripts/generate-audio.cjs && node scripts/generate-gravity-voice.cjs && remotion render src/index.tsx GravityBasics out/gravity-basics.mp4",
     "analyze:frame-timing": "node scripts/analyze-frame-timing.cjs",
-    "analyze:color-metadata": "node scripts/analyze-color-metadata.cjs"
+    "analyze:color-metadata": "node scripts/analyze-color-metadata.cjs",
+    "analyze:audio-signal": "node scripts/analyze-audio-signal.cjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.543",
