@@ -64,3 +64,28 @@ test('rejects duplicate, unknown, malformed, and out-of-range cue settings', () 
   const malformed = validateWebVtt('WEBVTT\n\n00:00.000 --> 00:02.000 align\nCaption');
   assert.ok(malformed.errors.some(e => e.code === 'cue.setting.syntax'));
 });
+
+test('accepts a declared region and a cue that references it', () => {
+  const input = 'WEBVTT\n\nREGION\nid:lower-third\nwidth:80%\nlines:3\nregionanchor:50%,100%\nviewportanchor:50%,90%\nscroll:up\n\n00:00.000 --> 00:02.000 region:lower-third\nCaption';
+  const report = validateWebVtt(input);
+  assert.equal(report.valid, true);
+  assert.deepEqual(report.errors, []);
+});
+
+test('rejects undeclared region references and missing region identifiers', () => {
+  const missingReference = validateWebVtt('WEBVTT\n\n00:00.000 --> 00:02.000 region:unknown\nCaption');
+  assert.ok(missingReference.errors.some(e => e.code === 'cue.region.missing'));
+  const missingId = validateWebVtt('WEBVTT\n\nREGION\nwidth:50%\n\n00:00.000 --> 00:02.000\nCaption');
+  assert.ok(missingId.errors.some(e => e.code === 'region.id.missing'));
+});
+
+test('rejects duplicate region identifiers and invalid region settings', () => {
+  const duplicate = 'WEBVTT\n\nREGION\nid:lower\n\nREGION\nid:lower\n\n00:00.000 --> 00:02.000 region:lower\nCaption';
+  assert.ok(validateWebVtt(duplicate).errors.some(e => e.code === 'region.id.duplicate'));
+  const invalid = 'WEBVTT\n\nREGION\nid:bad\nwidth:120%\nlines:three\nregionanchor:10%,101%\nscroll:sideways\n\n00:00.000 --> 00:02.000\nCaption';
+  const errors = validateWebVtt(invalid).errors;
+  assert.ok(errors.some(e => e.code === 'region.setting.value' && e.message.includes('width')));
+  assert.ok(errors.some(e => e.code === 'region.setting.value' && e.message.includes('lines')));
+  assert.ok(errors.some(e => e.code === 'region.setting.value' && e.message.includes('regionanchor')));
+  assert.ok(errors.some(e => e.code === 'region.setting.value' && e.message.includes('scroll')));
+});

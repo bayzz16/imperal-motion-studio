@@ -50,6 +50,47 @@ function validateCueSettings(settings, line, errors) {
   }
 }
 
+function validateRegionBlock(block, line, regionIds, errors) {
+  const values = new Map();
+  for (const entry of block) {
+    const match = /^([A-Za-z]+):([^\s]+)$/.exec(entry.text);
+    if (!match) {
+      errors.push({code: 'region.setting.syntax', line: entry.line, message: 'Region settings must use name:value syntax.'});
+      continue;
+    }
+    const [, name, value] = match;
+    if (values.has(name)) {
+      errors.push({code: 'region.setting.duplicate', line: entry.line, message: 'Region setting "' + name + '" must not appear more than once.'});
+      continue;
+    }
+    values.set(name, value);
+    const percentage = (part) => {
+      const parsed = /^(\d+(?:\.\d+)?)%$/.exec(part);
+      return Boolean(parsed && Number(parsed[1]) >= 0 && Number(parsed[1]) <= 100);
+    };
+    let valid = false;
+    if (name === 'id') valid = value.length > 0 && !value.includes('-->');
+    else if (name === 'width') valid = percentage(value);
+    else if (name === 'lines') valid = /^\d+$/.test(value);
+    else if (name === 'regionanchor' || name === 'viewportanchor') {
+      const parts = value.split(',');
+      valid = parts.length === 2 && percentage(parts[0]) && percentage(parts[1]);
+    } else if (name === 'scroll') valid = value === 'up';
+    else errors.push({code: 'region.setting.unknown', line: entry.line, message: 'Unknown WebVTT region setting "' + name + '".'});
+    if (['id', 'width', 'lines', 'regionanchor', 'viewportanchor', 'scroll'].includes(name) && !valid) {
+      errors.push({code: 'region.setting.value', line: entry.line, message: 'Invalid value for WebVTT region setting "' + name + '".'});
+    }
+  }
+  const id = values.get('id');
+  if (id === undefined) {
+    errors.push({code: 'region.id.missing', line, message: 'WebVTT region must declare an id.'});
+  } else if (regionIds.has(id)) {
+    errors.push({code: 'region.id.duplicate', line, message: 'WebVTT region identifiers must be unique.'});
+  } else {
+    regionIds.add(id);
+  }
+}
+
 function validateWebVtt(input, options = {}) {
   const errors = [];
   const warnings = [];
@@ -65,13 +106,25 @@ function validateWebVtt(input, options = {}) {
 
   const cues = [];
   const identifiers = new Set();
+  const regionIds = new Set();
+  const regionReferences = [];
   let index = 1;
   let previousStart = -1;
   while (index < lines.length) {
     while (index < lines.length && lines[index].trim() === '') index++;
     if (index >= lines.length) break;
     const lineNumber = index + 1;
-    if (/^(NOTE|STYLE|REGION)(?:[ \t]|$)/.test(lines[index])) {
+    if (/^REGION(?:[ \t]|$)/.test(lines[index])) {
+      const block = [];
+      index++;
+      while (index < lines.length && lines[index].trim() !== '') {
+        block.push({text: lines[index], line: index + 1});
+        index++;
+      }
+      validateRegionBlock(block, lineNumber, regionIds, errors);
+      continue;
+    }
+    if (/^(NOTE|STYLE)(?:[ \t]|$)/.test(lines[index])) {
       while (index < lines.length && lines[index].trim() !== '') index++;
       continue;
     }
@@ -104,6 +157,12 @@ function validateWebVtt(input, options = {}) {
       continue;
     }
     validateCueSettings(timing[3], timingLineNumber, errors);
+    if (timing[3]) {
+      for (const token of timing[3].trim().split(/[ \t]+/)) {
+        const setting = /^region:(.+)$/.exec(token);
+        if (setting) regionReferences.push({id: setting[1], line: timingLineNumber});
+      }
+    }
     const start = parseTimestamp(timing[1]);
     const end = parseTimestamp(timing[2]);
     if (start === null || end === null) {
@@ -125,6 +184,12 @@ function validateWebVtt(input, options = {}) {
     }
     if (!payload.some((line) => line.trim() !== '')) {
       errors.push({code: 'cue.payload.empty', line: timingLineNumber, message: 'Cue payload must not be empty.'});
+    }
+  }
+
+  for (const reference of regionReferences) {
+    if (!regionIds.has(reference.id)) {
+      errors.push({code: 'cue.region.missing', line: reference.line, message: 'Cue references an undeclared WebVTT region "' + reference.id + '".'});
     }
   }
 
@@ -158,4 +223,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = {parseTimestamp, validateCueSettings, validateWebVtt};
+module.exports = {parseTimestamp, validateCueSettings, validateRegionBlock, validateWebVtt};
