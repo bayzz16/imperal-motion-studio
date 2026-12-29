@@ -33,11 +33,16 @@ const resolveRenderProfile = ({totalMemoryBytes, freeMemoryBytes, cpuCount}) => 
   // Reserve at least 4 GiB of free memory per concurrent Chromium renderer.
   const memoryConcurrency = Math.max(1, Math.floor(freeGiB / 4));
   const concurrency = Math.max(1, Math.min(4, cpuCount, memoryConcurrency));
+  // Remotion enables parallel encoding by default. On machines below the
+  // existing 4 GiB-per-renderer reserve, avoid overlapping Chromium and FFmpeg
+  // memory use; this is slower but provides a more conservative fallback.
+  const disallowParallelEncoding = freeGiB < 4;
 
   return {
     name,
     scale,
     concurrency,
+    disallowParallelEncoding,
     jpegQuality: 90,
     crf: 23,
     totalMemoryGiB: Number(totalGiB.toFixed(2)),
@@ -64,6 +69,7 @@ const main = () => {
       ['RENDER_PROFILE_NAME', profile.name],
       ['RENDER_SCALE', profile.scale],
       ['RENDER_CONCURRENCY', profile.concurrency],
+      ['RENDER_DISALLOW_PARALLEL_ENCODING', profile.disallowParallelEncoding],
       ['RENDER_JPEG_QUALITY', profile.jpegQuality],
       ['RENDER_CRF', profile.crf],
     ];
