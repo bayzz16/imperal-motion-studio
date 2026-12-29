@@ -15,6 +15,7 @@ test('uses standard quality on a constrained machine', () => {
   assert.equal(profile.name, 'standard');
   assert.equal(profile.scale, 1);
   assert.equal(profile.concurrency, 1);
+  assert.equal(profile.disallowParallelEncoding, true);
 });
 
 test('keeps standard scale even when memory and CPU allow more resources', () => {
@@ -26,6 +27,7 @@ test('keeps standard scale even when memory and CPU allow more resources', () =>
   assert.equal(profile.name, 'standard');
   assert.equal(profile.scale, 1);
   assert.equal(profile.concurrency, 1);
+  assert.equal(profile.disallowParallelEncoding, false);
 });
 
 test('keeps standard scale on high-resource machines too', () => {
@@ -37,6 +39,7 @@ test('keeps standard scale on high-resource machines too', () => {
   assert.equal(high.name, 'standard');
   assert.equal(high.scale, 1);
   assert.equal(high.concurrency, 2);
+  assert.equal(high.disallowParallelEncoding, false);
 
   const ultra = resolveRenderProfile({
     totalMemoryBytes: gib(32),
@@ -46,6 +49,7 @@ test('keeps standard scale on high-resource machines too', () => {
   assert.equal(ultra.name, 'standard');
   assert.equal(ultra.scale, 1);
   assert.equal(ultra.concurrency, 4);
+  assert.equal(ultra.disallowParallelEncoding, false);
 });
 
 test('keeps cinematic encoding settings consistent across resource tiers', () => {
