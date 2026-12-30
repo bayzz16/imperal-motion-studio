@@ -18,6 +18,15 @@ test('uses standard quality on a constrained machine', () => {
   assert.equal(profile.disallowParallelEncoding, true);
 });
 
+test('keeps parallel encoding enabled at the exact 4 GiB threshold', () => {
+  const profile = resolveRenderProfile({
+    totalMemoryBytes: gib(8),
+    freeMemoryBytes: gib(4),
+    cpuCount: 4,
+  });
+  assert.equal(profile.disallowParallelEncoding, false);
+});
+
 test('keeps standard scale even when memory and CPU allow more resources', () => {
   const profile = resolveRenderProfile({
     totalMemoryBytes: gib(8),
